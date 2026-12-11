@@ -12,3 +12,5 @@ markdown_extensions:
 # TP1 : ajoutez vos pages au menu (architecture.md, api.md)
 nav:
   - Accueil: index.md
+  - Architecture: architecture.md
+  - API: api.md
