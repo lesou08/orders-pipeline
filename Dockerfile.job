@@ -1,0 +1,11 @@
+# Image du job Spark : le programme, l'artefact métier et un échantillon de test.
+# Par défaut : Spark en mode local (test en CI).
+# Sur le cluster : docker run -e SPARK_MASTER=spark://spark-master:7077 ...
+FROM apache/spark:3.5.1-python3
+USER root
+COPY jobs /opt/job/jobs
+COPY build/orders_app.zip /opt/job/orders_app.zip
+COPY data/sample.jsonl /opt/job/sample.jsonl
+USER spark
+ENTRYPOINT ["sh", "-c", "exec /opt/spark/bin/spark-submit --master \"${SPARK_MASTER:-local[*]}\" --conf spark.driver.host=\"$(hostname -i | cut -d' ' -f1)\" --py-files /opt/job/orders_app.zip /opt/job/jobs/orders_batch.py \"$@\"", "--"]
+CMD ["--input", "/opt/job/sample.jsonl"]

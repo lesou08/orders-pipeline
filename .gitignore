@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+logs/*.log
+site/
+build/orders_app.zip
+data/orders.jsonl

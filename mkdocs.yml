@@ -1,0 +1,14 @@
+site_name: orders-pipeline
+theme: {name: material}
+
+# Ne pas modifier : active le rendu des schémas Mermaid
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# TP1 : ajoutez vos pages au menu (architecture.md, api.md)
+nav:
+  - Accueil: index.md

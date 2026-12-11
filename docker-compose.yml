@@ -1,0 +1,41 @@
+# Plateforme du TP : l'API et un cluster Spark (1 master, 2 workers).
+#
+#   API seule       : docker compose up -d --build app
+#   Cluster Spark   : docker compose up -d spark-master spark-worker-1 spark-worker-2
+#   Tout arrêter    : docker compose down
+
+# Réglages communs aux trois conteneurs Spark
+x-spark: &spark
+  image: apache/spark:3.5.1-python3
+  volumes:
+    - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+    - ./jobs:/jobs:ro
+    - ./build:/build:ro
+    - ./data:/data:ro
+  mem_limit: 1500m
+
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["./logs:/var/log/orders"]
+
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --properties-file /opt/spark/conf/spark-defaults.conf
+    ports: ["8080:8080", "7077:7077"]
+
+  spark-worker-1:
+    <<: *spark
+    hostname: spark-worker-1
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 1 --memory 1g --properties-file /opt/spark/conf/spark-defaults.conf
+    ports: ["8081:8081"]
+    depends_on: [spark-master]
+
+  spark-worker-2:
+    <<: *spark
+    hostname: spark-worker-2
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 1 --memory 1g --properties-file /opt/spark/conf/spark-defaults.conf
+    ports: ["8082:8081"]
+    depends_on: [spark-master]
