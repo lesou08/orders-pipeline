@@ -1,5 +1,7 @@
 # orders-pipeline
 
+**Auteur : Souleyman ADOUM HASSAN** - M2 EID, EPSI - DOCE945
+
 ## 1. Objectif et responsable
 
 Ce pipeline ingère des commandes, les valide et les nettoie avec les mêmes règles qualité, en temps réel (API FastAPI) et en batch (job Spark).
