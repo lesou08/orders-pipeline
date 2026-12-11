@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  pull_request:          # à chaque Pull Request
+  push:
+    branches: [main]     # et à chaque fusion sur main
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest            # machine Linux neuve, fournie par GitHub
+    steps:
+      - uses: actions/checkout@v4     # récupère le code
+      - uses: actions/setup-python@v5 # installe Python
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+      - run: mkdocs build --strict
+
+  build-and-smoke:
+    needs: quality                    # ne démarre que si quality a réussi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer l'environnement
+        run: docker compose up -d --build app
+      - name: Vérifier que l'API répond
+        run: |
+          for i in $(seq 1 15); do
+            curl -fs localhost:8000/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Détruire l'environnement
+        if: always()                  # même si la vérification a échoué
+        run: docker compose down -v
+
+  package-job:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packager la logique métier
+        run: mkdir -p build && python -m zipfile -c build/orders_app.zip app
+      - name: Construire l'image (étiquette = SHA du commit)
+        run: docker build -f Dockerfile.job -t orders-job:${{ github.sha }} .
+      - name: Exécuter le job sur l'échantillon
+        run: docker run --rm orders-job:${{ github.sha }} | tee out.txt && grep -q RESULT out.txt
